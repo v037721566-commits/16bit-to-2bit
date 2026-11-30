@@ -35,7 +35,7 @@ button{flex:1;padding:12px;border:0;border-radius:10px;background:var(--key);col
 </style>
 </head>
 <body>
-<h1><span id="title"></span> <small id="ver">v5</small></h1>
+<h1><span id="title"></span> <small id="ver">v6</small></h1>
 <div class="box">
   <div class="lbl" id="inLbl"></div>
   <input id="in" inputmode="none" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -70,9 +70,13 @@ function conv(){
     out.textContent=r;
   }
 }
+function bind(b,fn){
+  b.addEventListener("touchstart",e=>{e.preventDefault();fn()},{passive:false});
+  b.addEventListener("click",fn);
+}
 function buildPad(){
   pad.innerHTML="";
-  const add=(t,cls,fn)=>{const b=document.createElement("button");b.textContent=t;if(cls)b.className=cls;b.onclick=fn;pad.appendChild(b)};
+  const add=(t,cls,fn)=>{const b=document.createElement("button");b.textContent=t;if(cls)b.className=cls;bind(b,fn);pad.appendChild(b)};
   const keys=mode==="h2b"?"0123456789ABCDEF".split(""):["0","1"];
   keys.forEach((c,i)=>add(c,mode==="h2b"&&i>9?"a":(mode==="b2h"?"w":""),()=>{inp.value+=c;conv()}));
   add("⌫",mode==="b2h"?"w":"",()=>{inp.value=inp.value.slice(0,-1);conv()});
@@ -94,8 +98,7 @@ $("copy").onclick=async e=>{
   try{await navigator.clipboard.writeText(out.textContent.replace(/ /g,""));e.target.textContent="已複製";setTimeout(()=>e.target.textContent="複製",1200)}catch(_){}
 };
 ["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
-let lastTouch=0;
-document.addEventListener("touchend",e=>{const t=Date.now();if(t-lastTouch<350)e.preventDefault();lastTouch=t},{passive:false});
+document.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 render();
 if("serviceWorker" in navigator){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
