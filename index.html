@@ -35,7 +35,7 @@ button{flex:1;padding:12px;border:0;border-radius:10px;background:var(--key);col
 </style>
 </head>
 <body>
-<h1><span id="title"></span> <small id="ver">v4</small></h1>
+<h1><span id="title"></span> <small id="ver">v5</small></h1>
 <div class="box">
   <div class="lbl" id="inLbl"></div>
   <input id="in" inputmode="none" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -97,7 +97,16 @@ $("copy").onclick=async e=>{
 let lastTouch=0;
 document.addEventListener("touchend",e=>{const t=Date.now();if(t-lastTouch<350)e.preventDefault();lastTouch=t},{passive:false});
 render();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+if("serviceWorker" in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+      reg.update();
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update()});
+    }).catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
