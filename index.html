@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hex→Bin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>16進位轉2進位</title>
+<style>
+:root{--bg:#f5f5f0;--fg:#14213d;--card:#fff;--acc:#d98200;--mut:#6b7280;--key:#e4e4dc;
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14213d;--fg:#f5f5f0;--card:#1d2d54;--acc:#fca311;--mut:#9aa6c4;--key:#2a3c6b;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang TC",sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);max-width:480px;margin:auto}
+h1{font-size:20px;margin:0 0 14px}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mut);margin-bottom:6px}
+#in{width:100%;font:600 26px ui-monospace,Menlo,monospace;border:0;background:transparent;color:var(--fg);outline:none;text-transform:uppercase}
+#out{font:600 24px ui-monospace,Menlo,monospace;word-break:break-all;min-height:34px;color:var(--acc)}
+#err{color:#d33;font-size:13px;min-height:18px}
+.row{display:flex;gap:8px;margin-top:10px}
+button{flex:1;padding:12px;border:0;border-radius:10px;background:var(--key);color:var(--fg);font:600 16px inherit}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button{padding:16px 0;font:600 20px ui-monospace,Menlo,monospace}
+.pad .a{background:var(--acc);color:#14213d}
+</style>
+</head>
+<body>
+<h1>16進位 → 2進位</h1>
+<div class="box">
+  <div class="lbl">16進位</div>
+  <input id="in" inputmode="none" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 1F3A">
+  <div id="err"></div>
+</div>
+<div class="box">
+  <div class="lbl">2進位（每4位一組）</div>
+  <div id="out"></div>
+  <div class="row"><button id="copy">複製</button><button id="clr">清除</button></div>
+</div>
+<div class="pad" id="pad"></div>
+<script>
+const $=id=>document.getElementById(id),inp=$("in"),out=$("out"),err=$("err");
+function conv(){
+  let v=inp.value.trim().replace(/^0x/i,"").replace(/\s/g,"");
+  err.textContent="";
+  if(!v){out.textContent="";return}
+  if(!/^[0-9a-f]+$/i.test(v)){err.textContent="只能輸入 0-9 與 A-F";out.textContent="";return}
+  out.textContent=[...v].map(c=>parseInt(c,16).toString(2).padStart(4,"0")).join(" ");
+}
+inp.addEventListener("input",conv);
+const pad=$("pad");
+"0123456789ABCDEF".split("").forEach((c,i)=>{
+  const b=document.createElement("button");b.textContent=c;if(i>9)b.className="a";
+  b.onclick=()=>{inp.value+=c;conv()};pad.appendChild(b)});
+const bs=document.createElement("button");bs.textContent="⌫";bs.style.gridColumn="span 4";
+bs.onclick=()=>{inp.value=inp.value.slice(0,-1);conv()};pad.appendChild(bs);
+$("clr").onclick=()=>{inp.value="";conv()};
+$("copy").onclick=async e=>{
+  try{await navigator.clipboard.writeText(out.textContent.replace(/ /g,""));e.target.textContent="已複製";setTimeout(()=>e.target.textContent="複製",1200)}catch(_){}
+};
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
