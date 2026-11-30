@@ -1,4 +1,4 @@
-const CACHE = "hex2bin-v2";
+const CACHE = "hex2bin-v4";
 const FILES = ["./", "./index.html", "./manifest.json", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
